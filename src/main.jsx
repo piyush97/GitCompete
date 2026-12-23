@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { exploreRepositories, getDeveloper } from "./lib/github.js";
+import { HOME_PLAYER, playersFromSearch } from "./lib/players.js";
+import { renderScorecard } from "./lib/scorecard.js";
 import "./styles.css";
 
-const initialPlayers = () => ({
-  challenger: new URLSearchParams(location.search).get("challenger") || "",
-  rival: new URLSearchParams(location.search).get("rival") || "",
-});
+const initialPlayers = () => playersFromSearch(location.search);
 
 function Logo() {
   return (
@@ -80,7 +79,37 @@ function EmptyComparison() {
   );
 }
 
-function Comparison({ result, onShare }) {
+function Scorecard({ first, second, theme }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const svg = renderScorecard({ first, second, theme });
+    const next = URL.createObjectURL(
+      new Blob([svg], { type: "image/svg+xml" }),
+    );
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [first, second, theme]);
+  if (!url) return null;
+  return (
+    <div className="scorecard">
+      <img
+        src={url}
+        width="760"
+        height="360"
+        alt={`Scorecard: @${first.profile.login} ${first.score.toLocaleString()}, @${second.profile.login} ${second.score.toLocaleString()}`}
+      />
+      <a
+        className="secondary"
+        href={url}
+        download={`scorecard-${first.profile.login}-vs-${second.profile.login}.svg`}
+      >
+        Download scorecard
+      </a>
+    </div>
+  );
+}
+
+function Comparison({ result, onShare, theme }) {
   if (!result) return <EmptyComparison />;
   const [first, second] = result;
   const tied = first.score === second.score;
@@ -110,6 +139,7 @@ function Comparison({ result, onShare }) {
           winner={winner === second.profile.login}
         />
       </div>
+      <Scorecard first={first} second={second} theme={theme} />
       <footer>
         <strong>Score:</strong> repository stars + (followers × 3) + (public
         repositories × 8). This is a fun public-data comparison, not a measure
@@ -119,16 +149,18 @@ function Comparison({ result, onShare }) {
   );
 }
 
-function Compare({ players, setPlayers }) {
+function Compare({ players, setPlayers, theme }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    const shared = playersFromSearch(location.search);
     if (
+      shared.challenger &&
+      shared.rival &&
       players.challenger &&
-      players.rival &&
-      new URLSearchParams(location.search).has("challenger")
+      players.rival
     )
       submit();
     // The URL only changes through submit; load a shared comparison once.
@@ -199,6 +231,14 @@ function Compare({ players, setPlayers }) {
               autoComplete="off"
             />
           </label>
+          <button
+            type="button"
+            className="secondary"
+            aria-pressed={players.rival === HOME_PLAYER}
+            onClick={() => setPlayers({ ...players, rival: HOME_PLAYER })}
+          >
+            Challenge me (@{HOME_PLAYER})
+          </button>
           <button className="primary" disabled={loading}>
             {loading ? "Fetching profiles…" : "Compare profiles"}
           </button>
@@ -216,7 +256,7 @@ function Compare({ players, setPlayers }) {
           </p>
         )}
       </section>
-      <Comparison result={result} onShare={share} />
+      <Comparison result={result} onShare={share} theme={theme} />
     </main>
   );
 }
@@ -346,7 +386,7 @@ function App() {
         </div>
       </header>
       {view === "compare" ? (
-        <Compare players={players} setPlayers={setPlayers} />
+        <Compare players={players} setPlayers={setPlayers} theme={theme} />
       ) : (
         <Explore />
       )}

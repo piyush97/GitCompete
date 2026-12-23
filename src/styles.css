@@ -206,6 +206,32 @@ input:focus {
   cursor: wait;
   opacity: 0.65;
 }
+.secondary {
+  justify-self: start;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--text);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.secondary:hover,
+.secondary[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.scorecard {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0 1.5rem 1.5rem;
+}
+.scorecard img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.4rem;
+}
 .quiet {
   color: var(--muted);
   font-size: 0.75rem;
@@ -520,6 +546,9 @@ input:focus {
     font-size: 1.15rem;
   }
   .profile-grid {
+    padding: 0 0.8rem 0.8rem;
+  }
+  .scorecard {
     padding: 0 0.8rem 0.8rem;
   }
   .result-head {

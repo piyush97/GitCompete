@@ -18,6 +18,8 @@ GitCompete compares two **public** GitHub profiles with an intentionally visible
 - Gives a transparent score: `repository stars + (followers × 3) + (public repositories × 8)`.
 - Provides a repository explorer for a GitHub search query.
 - Lets users copy a link such as `?challenger=torvalds&rival=gaearon` to reopen a comparison.
+- Accepts `?vs=piyush97` as a challenge link: it fills in the rival and waits for a challenger. Add `&challenger=torvalds` to run it on load.
+- Renders each result as an SVG scorecard, in the current light or dark theme, that you can download.
 
 The score is deliberately a playful data visualization, **not** a judgment of engineering ability. Public GitHub data is incomplete and GitHub rate-limits unauthenticated clients.
 
@@ -39,7 +41,7 @@ npm run build
 
 - React 19 + Vite 7
 - Native `fetch`, `URLSearchParams`, `navigator.clipboard`, and `localStorage`
-- Node's built-in test runner for the scoring rule
+- Node's built-in test runner for the scoring rule, URL parameters, and scorecard
 - Static `dist/` output, ready for GitHub Pages, Vercel, or Netlify
 
 ## Why this architecture
